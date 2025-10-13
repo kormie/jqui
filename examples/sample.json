@@ -1,0 +1,57 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Alice Johnson",
+      "email": "alice@example.com",
+      "age": 30,
+      "active": true,
+      "role": "admin",
+      "address": {
+        "street": "123 Main St",
+        "city": "New York",
+        "state": "NY",
+        "zip": "10001"
+      },
+      "tags": ["vip", "premium"],
+      "joinedAt": "2020-01-15"
+    },
+    {
+      "id": 2,
+      "name": "Bob Smith",
+      "email": "bob@example.com",
+      "age": 25,
+      "active": true,
+      "role": "user",
+      "address": {
+        "street": "456 Oak Ave",
+        "city": "San Francisco",
+        "state": "CA",
+        "zip": "94102"
+      },
+      "tags": ["new"],
+      "joinedAt": "2023-06-20"
+    },
+    {
+      "id": 3,
+      "name": "Carol Williams",
+      "email": "carol@example.com",
+      "age": 35,
+      "active": false,
+      "role": "user",
+      "address": {
+        "street": "789 Pine Rd",
+        "city": "Seattle",
+        "state": "WA",
+        "zip": "98101"
+      },
+      "tags": ["premium", "inactive"],
+      "joinedAt": "2019-03-10"
+    }
+  ],
+  "stats": {
+    "totalUsers": 3,
+    "activeUsers": 2,
+    "avgAge": 30
+  }
+}

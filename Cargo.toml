@@ -1,0 +1,57 @@
+[package]
+name = "jqui"
+version = "0.1.0"
+edition = "2021"
+authors = ["Kormie <david@kormie.com>"]
+description = "Interactive jq query builder with a beautiful TUI"
+license = "MIT"
+repository = "https://github.com/kormie/jqui"
+keywords = ["jq", "json", "tui", "cli", "interactive"]
+categories = ["command-line-utilities", "development-tools"]
+
+[dependencies]
+# TUI framework
+ratatui = "0.26"
+crossterm = "0.27"
+
+# JSON handling
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# CLI
+clap = { version = "4.5", features = ["derive"] }
+
+# Async runtime
+tokio = { version = "1.36", features = ["full"] }
+
+# Error handling
+anyhow = "1.0"
+thiserror = "1.0"
+
+# Syntax highlighting
+syntect = "5.2"
+
+# Clipboard
+arboard = "3.3"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = "0.3"
+
+# Utilities
+unicode-width = "0.1"
+textwrap = "0.16"
+dirs = "5.0"
+toml = "0.8"
+which = "6.0"
+atty = "0.2"
+
+[dev-dependencies]
+pretty_assertions = "1.4"
+tempfile = "3.10"
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = 3
+strip = true

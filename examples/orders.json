@@ -1,0 +1,56 @@
+{
+  "orders": [
+    {
+      "orderId": "ORD-001",
+      "customer": "Alice Johnson",
+      "items": [
+        {
+          "product": "Laptop",
+          "price": 999.99,
+          "quantity": 1
+        },
+        {
+          "product": "Mouse",
+          "price": 29.99,
+          "quantity": 2
+        }
+      ],
+      "total": 1059.97,
+      "status": "delivered",
+      "orderDate": "2025-10-01"
+    },
+    {
+      "orderId": "ORD-002",
+      "customer": "Bob Smith",
+      "items": [
+        {
+          "product": "Keyboard",
+          "price": 79.99,
+          "quantity": 1
+        }
+      ],
+      "total": 79.99,
+      "status": "pending",
+      "orderDate": "2025-10-10"
+    },
+    {
+      "orderId": "ORD-003",
+      "customer": "Carol Williams",
+      "items": [
+        {
+          "product": "Monitor",
+          "price": 299.99,
+          "quantity": 2
+        },
+        {
+          "product": "Cable",
+          "price": 9.99,
+          "quantity": 3
+        }
+      ],
+      "total": 629.95,
+      "status": "shipped",
+      "orderDate": "2025-10-08"
+    }
+  ]
+}
