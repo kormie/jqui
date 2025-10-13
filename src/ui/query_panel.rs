@@ -67,7 +67,7 @@ impl QueryPanel {
                     format!("  {}. ", i + 1),
                     Style::default().fg(Color::Yellow),
                 ),
-                Span::styled(step.trim(), Style::default().fg(Color::Cyan)),
+                Span::styled(step.trim().to_string(), Style::default().fg(Color::Cyan)),
             ]));
         }
 

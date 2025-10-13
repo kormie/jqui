@@ -130,38 +130,38 @@ impl QuerySuggestions {
     pub fn all_operations() -> Vec<(String, String, Operation)> {
         vec![
             // Access
-            ("Access", "Field access", Operation::Field("field".to_string())),
-            ("Access", "Array elements", Operation::ArrayIterator),
-            ("Access", "Array index", Operation::ArrayIndex(0)),
-            
+            ("Access".to_string(), "Field access".to_string(), Operation::Field("field".to_string())),
+            ("Access".to_string(), "Array elements".to_string(), Operation::ArrayIterator),
+            ("Access".to_string(), "Array index".to_string(), Operation::ArrayIndex(0)),
+
             // Filter
-            ("Filter", "Select condition", Operation::Select(".condition".to_string())),
-            ("Filter", "Has key", Operation::Has("key".to_string())),
-            
+            ("Filter".to_string(), "Select condition".to_string(), Operation::Select(".condition".to_string())),
+            ("Filter".to_string(), "Has key".to_string(), Operation::Has("key".to_string())),
+
             // Transform
-            ("Transform", "Map", Operation::Map(".expr".to_string())),
-            ("Transform", "Sort", Operation::Sort),
-            ("Transform", "Sort by field", Operation::SortBy(".field".to_string())),
-            ("Transform", "Group by", Operation::GroupBy(".field".to_string())),
-            ("Transform", "Unique", Operation::Unique),
-            ("Transform", "Reverse", Operation::Reverse),
-            
+            ("Transform".to_string(), "Map".to_string(), Operation::Map(".expr".to_string())),
+            ("Transform".to_string(), "Sort".to_string(), Operation::Sort),
+            ("Transform".to_string(), "Sort by field".to_string(), Operation::SortBy(".field".to_string())),
+            ("Transform".to_string(), "Group by".to_string(), Operation::GroupBy(".field".to_string())),
+            ("Transform".to_string(), "Unique".to_string(), Operation::Unique),
+            ("Transform".to_string(), "Reverse".to_string(), Operation::Reverse),
+
             // Extract
-            ("Extract", "Keys", Operation::Keys),
-            ("Extract", "Values", Operation::Values),
-            ("Extract", "Length", Operation::Length),
-            ("Extract", "Type", Operation::Type),
-            ("Extract", "First", Operation::First),
-            ("Extract", "Last", Operation::Last),
-            
+            ("Extract".to_string(), "Keys".to_string(), Operation::Keys),
+            ("Extract".to_string(), "Values".to_string(), Operation::Values),
+            ("Extract".to_string(), "Length".to_string(), Operation::Length),
+            ("Extract".to_string(), "Type".to_string(), Operation::Type),
+            ("Extract".to_string(), "First".to_string(), Operation::First),
+            ("Extract".to_string(), "Last".to_string(), Operation::Last),
+
             // Aggregate
-            ("Aggregate", "Add/Sum", Operation::Add),
-            ("Aggregate", "Minimum", Operation::Min),
-            ("Aggregate", "Maximum", Operation::Max),
-            
+            ("Aggregate".to_string(), "Add/Sum".to_string(), Operation::Add),
+            ("Aggregate".to_string(), "Minimum".to_string(), Operation::Min),
+            ("Aggregate".to_string(), "Maximum".to_string(), Operation::Max),
+
             // String
-            ("String", "Split", Operation::Split(" ".to_string())),
-            ("String", "Join", Operation::Join(" ".to_string())),
+            ("String".to_string(), "Split".to_string(), Operation::Split(" ".to_string())),
+            ("String".to_string(), "Join".to_string(), Operation::Join(" ".to_string())),
         ]
     }
 }

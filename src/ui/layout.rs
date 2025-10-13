@@ -15,7 +15,7 @@ pub struct Layout;
 impl Layout {
     /// Draw the entire UI
     pub fn draw(frame: &mut Frame, app: &App) {
-        let size = frame.area();
+        let size = frame.size();
 
         // Create main layout: header + body + footer
         let chunks = RatatuiLayout::default()

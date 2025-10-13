@@ -6,7 +6,7 @@ pub struct JsonHighlight;
 
 impl JsonHighlight {
     /// Highlight a JSON string
-    pub fn highlight<'a>(json_str: &'a str) -> Vec<Line<'a>> {
+    pub fn highlight(json_str: &str) -> Vec<Line<'static>> {
         json_str
             .lines()
             .map(|line| Line::from(Self::highlight_line(line)))
@@ -14,7 +14,7 @@ impl JsonHighlight {
     }
 
     /// Highlight a single line of JSON
-    fn highlight_line<'a>(line: &'a str) -> Vec<Span<'a>> {
+    fn highlight_line(line: &str) -> Vec<Span<'static>> {
         let mut spans = Vec::new();
         let mut current = String::new();
         let mut in_string = false;
@@ -64,7 +64,7 @@ impl JsonHighlight {
                         spans.push(Self::style_token(&current));
                         current.clear();
                     }
-                    spans.push(Span::raw(" "));
+                    spans.push(Span::raw(" ".to_string()));
                 }
                 _ => {
                     current.push(ch);
@@ -84,7 +84,7 @@ impl JsonHighlight {
     }
 
     /// Style a token based on its content
-    fn style_token(token: &str) -> Span {
+    fn style_token(token: &str) -> Span<'static> {
         let trimmed = token.trim();
         let style = if trimmed == "null" {
             Style::default().fg(Color::DarkGray).add_modifier(Modifier::ITALIC)
@@ -100,7 +100,7 @@ impl JsonHighlight {
     }
 
     /// Highlight JSON with dimmed line numbers
-    pub fn highlight_with_line_numbers<'a>(json_str: &'a str) -> Vec<Line<'a>> {
+    pub fn highlight_with_line_numbers(json_str: &str) -> Vec<Line<'static>> {
         json_str
             .lines()
             .enumerate()

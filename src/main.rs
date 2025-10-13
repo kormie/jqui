@@ -59,7 +59,7 @@ async fn main() -> Result<()> {
     let json_input = read_input(args.input.as_ref()).await?;
 
     // Validate JSON
-    json::parser::validate(&json_input)?;
+    json::parser::JsonParser::validate(&json_input)?;
 
     // Initialize and run the app
     let mut app = App::new(json_input, args.query)?;

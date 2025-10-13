@@ -6,7 +6,7 @@ pub struct JqSyntax;
 
 impl JqSyntax {
     /// Highlight a jq query string
-    pub fn highlight<'a>(query: &'a str) -> Vec<Span<'a>> {
+    pub fn highlight(query: &str) -> Vec<Span<'static>> {
         let mut spans = Vec::new();
         let mut current = String::new();
         let mut in_string = false;
@@ -66,7 +66,7 @@ impl JqSyntax {
     }
 
     /// Style a token based on its type
-    fn style_token(token: &str) -> Span {
+    fn style_token(token: &str) -> Span<'static> {
         let style = if Self::is_keyword(token) {
             Style::default().fg(Color::Magenta).add_modifier(Modifier::BOLD)
         } else if Self::is_function(token) {
@@ -83,7 +83,7 @@ impl JqSyntax {
     }
 
     /// Style an operator
-    fn style_operator(op: char) -> Span {
+    fn style_operator(op: char) -> Span<'static> {
         let style = Style::default().fg(Color::White);
         Span::styled(op.to_string(), style)
     }
@@ -142,7 +142,7 @@ impl JqSyntax {
     }
 
     /// Convert highlighted spans to a Line
-    pub fn to_line<'a>(query: &'a str) -> Line<'a> {
+    pub fn to_line(query: &str) -> Line<'static> {
         Line::from(Self::highlight(query))
     }
 }
