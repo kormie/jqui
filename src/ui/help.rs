@@ -27,7 +27,11 @@ impl HelpOverlay {
             .title(" Help - Press any key to close ")
             .title_alignment(Alignment::Center)
             .borders(Borders::ALL)
-            .border_style(Style::default().fg(Theme::focus()).add_modifier(Modifier::BOLD))
+            .border_style(
+                Style::default()
+                    .fg(Theme::focus())
+                    .add_modifier(Modifier::BOLD),
+            )
             .style(Style::default().bg(Color::Black));
 
         let paragraph = Paragraph::new(content)
@@ -41,16 +45,19 @@ impl HelpOverlay {
     fn build_help_content() -> Vec<Line<'static>> {
         vec![
             Line::from(""),
-            Line::from(vec![
-                Span::styled(
-                    "jqui - Interactive jq Query Builder",
-                    Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD),
-                ),
-            ]),
+            Line::from(vec![Span::styled(
+                "jqui - Interactive jq Query Builder",
+                Style::default()
+                    .fg(Color::Cyan)
+                    .add_modifier(Modifier::BOLD),
+            )]),
             Line::from(""),
-            Line::from(vec![
-                Span::styled("Keyboard Shortcuts:", Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)),
-            ]),
+            Line::from(vec![Span::styled(
+                "Keyboard Shortcuts:",
+                Style::default()
+                    .fg(Color::Yellow)
+                    .add_modifier(Modifier::BOLD),
+            )]),
             Line::from(""),
             Self::shortcut_line("a", "Add new filter/operation to query"),
             Self::shortcut_line("e", "Edit current query step"),
@@ -67,9 +74,12 @@ impl HelpOverlay {
             Self::shortcut_line("q", "Quit application"),
             Self::shortcut_line("Ctrl+C", "Force quit"),
             Line::from(""),
-            Line::from(vec![
-                Span::styled("Workflow:", Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)),
-            ]),
+            Line::from(vec![Span::styled(
+                "Workflow:",
+                Style::default()
+                    .fg(Color::Yellow)
+                    .add_modifier(Modifier::BOLD),
+            )]),
             Line::from(""),
             Line::from("  1. Load JSON data (via file or stdin)"),
             Line::from("  2. Press 'a' to add operations/filters"),
@@ -77,21 +87,24 @@ impl HelpOverlay {
             Line::from("  4. Refine with 'd' to delete or 'u' to undo"),
             Line::from("  5. Copy final query with Alt+c"),
             Line::from(""),
-            Line::from(vec![
-                Span::styled("Tips:", Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)),
-            ]),
+            Line::from(vec![Span::styled(
+                "Tips:",
+                Style::default()
+                    .fg(Color::Yellow)
+                    .add_modifier(Modifier::BOLD),
+            )]),
             Line::from(""),
             Line::from("  • Use Tab to navigate between panels"),
             Line::from("  • Build queries incrementally for best results"),
             Line::from("  • Check the output panel for errors"),
             Line::from("  • Query history is saved for undo/redo"),
             Line::from(""),
-            Line::from(vec![
-                Span::styled(
-                    "For more info, visit: https://github.com/kormie/jqui",
-                    Style::default().fg(Color::Blue).add_modifier(Modifier::ITALIC),
-                ),
-            ]),
+            Line::from(vec![Span::styled(
+                "For more info, visit: https://github.com/kormie/jqui",
+                Style::default()
+                    .fg(Color::Blue)
+                    .add_modifier(Modifier::ITALIC),
+            )]),
         ]
     }
 
@@ -101,7 +114,9 @@ impl HelpOverlay {
             Span::raw("  "),
             Span::styled(
                 format!("{:12}", key),
-                Style::default().fg(Color::Green).add_modifier(Modifier::BOLD),
+                Style::default()
+                    .fg(Color::Green)
+                    .add_modifier(Modifier::BOLD),
             ),
             Span::raw(" - "),
             Span::styled(description.to_string(), Style::default().fg(Color::White)),

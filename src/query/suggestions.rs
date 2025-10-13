@@ -15,7 +15,7 @@ impl QuerySuggestions {
                 for key in obj.keys() {
                     suggestions.push(Operation::Field(key.clone()));
                 }
-                
+
                 // Common object operations
                 suggestions.push(Operation::Keys);
                 suggestions.push(Operation::Values);
@@ -77,9 +77,9 @@ impl QuerySuggestions {
                 } else {
                     format!("{}.{}", prefix, key)
                 };
-                
+
                 fields.push(field_path.clone());
-                
+
                 // Recurse for nested objects (but limit depth)
                 if prefix.chars().filter(|&c| c == '.').count() < 3 {
                     Self::extract_fields_recursive(val, fields, field_path);
@@ -98,7 +98,7 @@ impl QuerySuggestions {
                     // Suggest common filter patterns
                     filters.push(format!(".{} != null", key));
                     filters.push(format!("has(\"{}\")", key));
-                    
+
                     if let Some(val) = obj.get(key) {
                         match val {
                             Value::Bool(_) => {
@@ -130,38 +130,101 @@ impl QuerySuggestions {
     pub fn all_operations() -> Vec<(String, String, Operation)> {
         vec![
             // Access
-            ("Access".to_string(), "Field access".to_string(), Operation::Field("field".to_string())),
-            ("Access".to_string(), "Array elements".to_string(), Operation::ArrayIterator),
-            ("Access".to_string(), "Array index".to_string(), Operation::ArrayIndex(0)),
-
+            (
+                "Access".to_string(),
+                "Field access".to_string(),
+                Operation::Field("field".to_string()),
+            ),
+            (
+                "Access".to_string(),
+                "Array elements".to_string(),
+                Operation::ArrayIterator,
+            ),
+            (
+                "Access".to_string(),
+                "Array index".to_string(),
+                Operation::ArrayIndex(0),
+            ),
             // Filter
-            ("Filter".to_string(), "Select condition".to_string(), Operation::Select(".condition".to_string())),
-            ("Filter".to_string(), "Has key".to_string(), Operation::Has("key".to_string())),
-
+            (
+                "Filter".to_string(),
+                "Select condition".to_string(),
+                Operation::Select(".condition".to_string()),
+            ),
+            (
+                "Filter".to_string(),
+                "Has key".to_string(),
+                Operation::Has("key".to_string()),
+            ),
             // Transform
-            ("Transform".to_string(), "Map".to_string(), Operation::Map(".expr".to_string())),
+            (
+                "Transform".to_string(),
+                "Map".to_string(),
+                Operation::Map(".expr".to_string()),
+            ),
             ("Transform".to_string(), "Sort".to_string(), Operation::Sort),
-            ("Transform".to_string(), "Sort by field".to_string(), Operation::SortBy(".field".to_string())),
-            ("Transform".to_string(), "Group by".to_string(), Operation::GroupBy(".field".to_string())),
-            ("Transform".to_string(), "Unique".to_string(), Operation::Unique),
-            ("Transform".to_string(), "Reverse".to_string(), Operation::Reverse),
-
+            (
+                "Transform".to_string(),
+                "Sort by field".to_string(),
+                Operation::SortBy(".field".to_string()),
+            ),
+            (
+                "Transform".to_string(),
+                "Group by".to_string(),
+                Operation::GroupBy(".field".to_string()),
+            ),
+            (
+                "Transform".to_string(),
+                "Unique".to_string(),
+                Operation::Unique,
+            ),
+            (
+                "Transform".to_string(),
+                "Reverse".to_string(),
+                Operation::Reverse,
+            ),
             // Extract
             ("Extract".to_string(), "Keys".to_string(), Operation::Keys),
-            ("Extract".to_string(), "Values".to_string(), Operation::Values),
-            ("Extract".to_string(), "Length".to_string(), Operation::Length),
+            (
+                "Extract".to_string(),
+                "Values".to_string(),
+                Operation::Values,
+            ),
+            (
+                "Extract".to_string(),
+                "Length".to_string(),
+                Operation::Length,
+            ),
             ("Extract".to_string(), "Type".to_string(), Operation::Type),
             ("Extract".to_string(), "First".to_string(), Operation::First),
             ("Extract".to_string(), "Last".to_string(), Operation::Last),
-
             // Aggregate
-            ("Aggregate".to_string(), "Add/Sum".to_string(), Operation::Add),
-            ("Aggregate".to_string(), "Minimum".to_string(), Operation::Min),
-            ("Aggregate".to_string(), "Maximum".to_string(), Operation::Max),
-
+            (
+                "Aggregate".to_string(),
+                "Add/Sum".to_string(),
+                Operation::Add,
+            ),
+            (
+                "Aggregate".to_string(),
+                "Minimum".to_string(),
+                Operation::Min,
+            ),
+            (
+                "Aggregate".to_string(),
+                "Maximum".to_string(),
+                Operation::Max,
+            ),
             // String
-            ("String".to_string(), "Split".to_string(), Operation::Split(" ".to_string())),
-            ("String".to_string(), "Join".to_string(), Operation::Join(" ".to_string())),
+            (
+                "String".to_string(),
+                "Split".to_string(),
+                Operation::Split(" ".to_string()),
+            ),
+            (
+                "String".to_string(),
+                "Join".to_string(),
+                Operation::Join(" ".to_string()),
+            ),
         ]
     }
 }
@@ -175,8 +238,10 @@ mod tests {
     fn test_suggest_operations_object() {
         let value = json!({"name": "Alice", "age": 30});
         let suggestions = QuerySuggestions::suggest_operations(&value);
-        
-        assert!(suggestions.iter().any(|op| matches!(op, Operation::Field(f) if f == "name")));
+
+        assert!(suggestions
+            .iter()
+            .any(|op| matches!(op, Operation::Field(f) if f == "name")));
         assert!(suggestions.iter().any(|op| matches!(op, Operation::Keys)));
     }
 
@@ -184,8 +249,10 @@ mod tests {
     fn test_suggest_operations_array() {
         let value = json!([1, 2, 3]);
         let suggestions = QuerySuggestions::suggest_operations(&value);
-        
-        assert!(suggestions.iter().any(|op| matches!(op, Operation::ArrayIterator)));
+
+        assert!(suggestions
+            .iter()
+            .any(|op| matches!(op, Operation::ArrayIterator)));
         assert!(suggestions.iter().any(|op| matches!(op, Operation::Length)));
         assert!(suggestions.iter().any(|op| matches!(op, Operation::Sort)));
     }
@@ -201,7 +268,7 @@ mod tests {
             }
         });
         let fields = QuerySuggestions::suggest_fields(&value);
-        
+
         assert!(fields.contains(&"user".to_string()));
         assert!(fields.contains(&"user.name".to_string()));
         assert!(fields.contains(&"user.address".to_string()));

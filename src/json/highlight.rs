@@ -87,7 +87,9 @@ impl JsonHighlight {
     fn style_token(token: &str) -> Span<'static> {
         let trimmed = token.trim();
         let style = if trimmed == "null" {
-            Style::default().fg(Color::DarkGray).add_modifier(Modifier::ITALIC)
+            Style::default()
+                .fg(Color::DarkGray)
+                .add_modifier(Modifier::ITALIC)
         } else if trimmed == "true" || trimmed == "false" {
             Style::default().fg(Color::Yellow)
         } else if trimmed.parse::<f64>().is_ok() {

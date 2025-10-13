@@ -7,7 +7,10 @@ use ratatui::{
 
 use crate::app::App;
 
-use super::{help::HelpOverlay, input_panel::InputPanel, output_panel::OutputPanel, query_panel::QueryPanel, theme::Theme};
+use super::{
+    help::HelpOverlay, input_panel::InputPanel, output_panel::OutputPanel, query_panel::QueryPanel,
+    theme::Theme,
+};
 
 /// Main layout manager
 pub struct Layout;
@@ -21,9 +24,9 @@ impl Layout {
         let chunks = RatatuiLayout::default()
             .direction(Direction::Vertical)
             .constraints([
-                Constraint::Length(3),  // Header
-                Constraint::Min(10),    // Body
-                Constraint::Length(2),  // Footer
+                Constraint::Length(3), // Header
+                Constraint::Min(10),   // Body
+                Constraint::Length(2), // Footer
             ])
             .split(size);
 

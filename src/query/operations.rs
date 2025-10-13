@@ -5,100 +5,100 @@ use std::fmt;
 pub enum Operation {
     /// Identity filter (.)
     Identity,
-    
+
     /// Field access (.field)
     Field(String),
-    
+
     /// Array iterator (.[])
     ArrayIterator,
-    
+
     /// Array index access (.[n])
     ArrayIndex(usize),
-    
+
     /// Array slice (.[n:m])
     ArraySlice(Option<usize>, Option<usize>),
-    
+
     /// Select filter (select(condition))
     Select(String),
-    
+
     /// Map operation (map(expr))
     Map(String),
-    
+
     /// Sort
     Sort,
-    
+
     /// Sort by field (sort_by(.field))
     SortBy(String),
-    
+
     /// Group by field (group_by(.field))
     GroupBy(String),
-    
+
     /// Unique
     Unique,
-    
+
     /// Unique by field (unique_by(.field))
     UniqueBy(String),
-    
+
     /// Reverse
     Reverse,
-    
+
     /// Keys
     Keys,
-    
+
     /// Values
     Values,
-    
+
     /// Length
     Length,
-    
+
     /// Type
     Type,
-    
+
     /// Has key (has("key"))
     Has(String),
-    
+
     /// Contains (contains(value))
     Contains(String),
-    
+
     /// Starts with (startswith("value"))
     StartsWith(String),
-    
+
     /// Ends with (endswith("value"))
     EndsWith(String),
-    
+
     /// Add (sum of array elements)
     Add,
-    
+
     /// Min
     Min,
-    
+
     /// Max
     Max,
-    
+
     /// First element (first)
     First,
-    
+
     /// Last element (last)
     Last,
-    
+
     /// Flatten array (flatten)
     Flatten,
-    
+
     /// Flatten with depth (flatten(n))
     FlattenDepth(usize),
-    
+
     /// To entries (to_entries)
     ToEntries,
-    
+
     /// From entries (from_entries)
     FromEntries,
-    
+
     /// Split string (split("delimiter"))
     Split(String),
-    
+
     /// Join array (join("separator"))
     Join(String),
-    
+
     /// Custom raw jq expression
     Raw(String),
 }
@@ -150,18 +150,30 @@ impl Operation {
             Operation::ArrayIterator | Operation::ArrayIndex(_) | Operation::ArraySlice(_, _) => {
                 OperationCategory::Array
             }
-            Operation::Select(_) | Operation::Has(_) | Operation::Contains(_) 
-            | Operation::StartsWith(_) | Operation::EndsWith(_) => OperationCategory::Filter,
-            Operation::Map(_) | Operation::Sort | Operation::SortBy(_) | Operation::GroupBy(_)
-            | Operation::Unique | Operation::UniqueBy(_) | Operation::Reverse => {
-                OperationCategory::Transform
-            }
-            Operation::Keys | Operation::Values | Operation::Length | Operation::Type
-            | Operation::First | Operation::Last | Operation::ToEntries | Operation::FromEntries => {
-                OperationCategory::Extract
-            }
+            Operation::Select(_)
+            | Operation::Has(_)
+            | Operation::Contains(_)
+            | Operation::StartsWith(_)
+            | Operation::EndsWith(_) => OperationCategory::Filter,
+            Operation::Map(_)
+            | Operation::Sort
+            | Operation::SortBy(_)
+            | Operation::GroupBy(_)
+            | Operation::Unique
+            | Operation::UniqueBy(_)
+            | Operation::Reverse => OperationCategory::Transform,
+            Operation::Keys
+            | Operation::Values
+            | Operation::Length
+            | Operation::Type
+            | Operation::First
+            | Operation::Last
+            | Operation::ToEntries
+            | Operation::FromEntries => OperationCategory::Extract,
             Operation::Add | Operation::Min | Operation::Max => OperationCategory::Aggregate,
-            Operation::Flatten | Operation::FlattenDepth(_) | Operation::Split(_) 
+            Operation::Flatten
+            | Operation::FlattenDepth(_)
+            | Operation::Split(_)
             | Operation::Join(_) => OperationCategory::String,
             Operation::Raw(_) => OperationCategory::Custom,
         }
@@ -260,7 +272,13 @@ mod tests {
     #[test]
     fn test_operation_category() {
         assert_eq!(Operation::Identity.category(), OperationCategory::Access);
-        assert_eq!(Operation::ArrayIterator.category(), OperationCategory::Array);
-        assert_eq!(Operation::Select("true".to_string()).category(), OperationCategory::Filter);
+        assert_eq!(
+            Operation::ArrayIterator.category(),
+            OperationCategory::Array
+        );
+        assert_eq!(
+            Operation::Select("true".to_string()).category(),
+            OperationCategory::Filter
+        );
     }
 }

@@ -49,9 +49,9 @@ impl JqExecutor {
         // Write JSON to stdin
         if let Some(mut stdin) = child.stdin.take() {
             use std::io::Write;
-            stdin
-                .write_all(json_input.as_bytes())
-                .map_err(|e| JquiError::JqExecution(format!("Failed to write to jq stdin: {}", e)))?;
+            stdin.write_all(json_input.as_bytes()).map_err(|e| {
+                JquiError::JqExecution(format!("Failed to write to jq stdin: {}", e))
+            })?;
         }
 
         // Wait for completion and get output
@@ -78,7 +78,9 @@ impl JqExecutor {
         if output.status.success() {
             Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
         } else {
-            Err(JquiError::JqExecution("Failed to get jq version".to_string()))
+            Err(JquiError::JqExecution(
+                "Failed to get jq version".to_string(),
+            ))
         }
     }
 }

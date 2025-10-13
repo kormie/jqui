@@ -50,23 +50,21 @@ impl OutputPanel {
     fn build_output_content(output: &str) -> Text<'static> {
         // Try to parse as JSON for highlighting
         if let Ok(json_value) = serde_json::from_str::<serde_json::Value>(output) {
-            let formatted = serde_json::to_string_pretty(&json_value)
-                .unwrap_or_else(|_| output.to_string());
-            
+            let formatted =
+                serde_json::to_string_pretty(&json_value).unwrap_or_else(|_| output.to_string());
+
             let lines = JsonHighlight::highlight(&formatted);
-            
+
             // Add result count at the bottom
             let mut all_lines = lines;
             all_lines.push(Line::from(""));
-            all_lines.push(Line::from(vec![
-                Span::styled(
-                    Self::format_result_info(&json_value),
-                    Style::default()
-                        .fg(Color::DarkGray)
-                        .add_modifier(Modifier::ITALIC),
-                ),
-            ]));
-            
+            all_lines.push(Line::from(vec![Span::styled(
+                Self::format_result_info(&json_value),
+                Style::default()
+                    .fg(Color::DarkGray)
+                    .add_modifier(Modifier::ITALIC),
+            )]));
+
             Text::from(all_lines)
         } else {
             // Not JSON, just display as-is
@@ -74,17 +72,15 @@ impl OutputPanel {
                 .lines()
                 .map(|line| Line::from(line.to_string()))
                 .collect();
-            
+
             lines.push(Line::from(""));
-            lines.push(Line::from(vec![
-                Span::styled(
-                    format!("{} line(s)", output.lines().count()),
-                    Style::default()
-                        .fg(Color::DarkGray)
-                        .add_modifier(Modifier::ITALIC),
-                ),
-            ]));
-            
+            lines.push(Line::from(vec![Span::styled(
+                format!("{} line(s)", output.lines().count()),
+                Style::default()
+                    .fg(Color::DarkGray)
+                    .add_modifier(Modifier::ITALIC),
+            )]));
+
             Text::from(lines)
         }
     }
@@ -92,22 +88,22 @@ impl OutputPanel {
     /// Build content for errors
     fn build_error_content(error: &str) -> Text<'static> {
         let lines = vec![
-            Line::from(vec![
-                Span::styled("Error: ", Style::default().fg(Color::Red).add_modifier(Modifier::BOLD)),
-            ]),
+            Line::from(vec![Span::styled(
+                "Error: ",
+                Style::default().fg(Color::Red).add_modifier(Modifier::BOLD),
+            )]),
             Line::from(""),
-            Line::from(vec![
-                Span::styled(error.to_string(), Style::default().fg(Color::Red)),
-            ]),
+            Line::from(vec![Span::styled(
+                error.to_string(),
+                Style::default().fg(Color::Red),
+            )]),
             Line::from(""),
-            Line::from(vec![
-                Span::styled(
-                    "Check your query syntax and try again",
-                    Style::default()
-                        .fg(Color::Yellow)
-                        .add_modifier(Modifier::ITALIC),
-                ),
-            ]),
+            Line::from(vec![Span::styled(
+                "Check your query syntax and try again",
+                Style::default()
+                    .fg(Color::Yellow)
+                    .add_modifier(Modifier::ITALIC),
+            )]),
         ];
         Text::from(lines)
     }
@@ -115,23 +111,19 @@ impl OutputPanel {
     /// Build content when there's no output yet
     fn build_empty_content() -> Text<'static> {
         let lines = vec![
-            Line::from(vec![
-                Span::styled(
-                    "No output yet",
-                    Style::default()
-                        .fg(Color::DarkGray)
-                        .add_modifier(Modifier::ITALIC),
-                ),
-            ]),
+            Line::from(vec![Span::styled(
+                "No output yet",
+                Style::default()
+                    .fg(Color::DarkGray)
+                    .add_modifier(Modifier::ITALIC),
+            )]),
             Line::from(""),
-            Line::from(vec![
-                Span::styled(
-                    "Build a query to see results here",
-                    Style::default()
-                        .fg(Color::DarkGray)
-                        .add_modifier(Modifier::ITALIC),
-                ),
-            ]),
+            Line::from(vec![Span::styled(
+                "Build a query to see results here",
+                Style::default()
+                    .fg(Color::DarkGray)
+                    .add_modifier(Modifier::ITALIC),
+            )]),
         ];
         Text::from(lines)
     }
@@ -154,9 +146,7 @@ impl OutputPanel {
             serde_json::Value::Bool(b) => {
                 format!("Boolean: {}", b)
             }
-            serde_json::Value::Null => {
-                "Null value".to_string()
-            }
+            serde_json::Value::Null => "Null value".to_string(),
         }
     }
 }

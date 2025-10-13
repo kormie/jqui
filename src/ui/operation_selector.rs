@@ -345,9 +345,9 @@ impl OperationSelector {
             .direction(Direction::Vertical)
             .margin(1)
             .constraints([
-                Constraint::Length(3),      // Category tabs
-                Constraint::Min(10),        // Operations list
-                Constraint::Length(5),      // Description
+                Constraint::Length(3), // Category tabs
+                Constraint::Min(10),   // Operations list
+                Constraint::Length(5), // Description
             ])
             .split(modal_area);
 
@@ -382,8 +382,7 @@ impl OperationSelector {
         }
 
         let line = Line::from(spans);
-        let paragraph = Paragraph::new(vec![Line::from(""), line])
-            .alignment(Alignment::Center);
+        let paragraph = Paragraph::new(vec![Line::from(""), line]).alignment(Alignment::Center);
 
         frame.render_widget(paragraph, area);
     }
@@ -427,23 +426,19 @@ impl OperationSelector {
     fn draw_description(&self, frame: &mut Frame, area: Rect) {
         let template = self.selected_operation();
 
-        let mut lines = vec![
-            Line::from(vec![
-                Span::styled("Description: ", Style::default().fg(Color::DarkGray)),
-                Span::styled(template.description, Style::default().fg(Color::White)),
-            ]),
-        ];
+        let mut lines = vec![Line::from(vec![
+            Span::styled("Description: ", Style::default().fg(Color::DarkGray)),
+            Span::styled(template.description, Style::default().fg(Color::White)),
+        ])];
 
         if template.requires_input {
             lines.push(Line::from(""));
-            lines.push(Line::from(vec![
-                Span::styled(
-                    "* Requires additional input",
-                    Style::default()
-                        .fg(Color::Yellow)
-                        .add_modifier(Modifier::ITALIC),
-                ),
-            ]));
+            lines.push(Line::from(vec![Span::styled(
+                "* Requires additional input",
+                Style::default()
+                    .fg(Color::Yellow)
+                    .add_modifier(Modifier::ITALIC),
+            )]));
         }
 
         let paragraph = Paragraph::new(lines).block(

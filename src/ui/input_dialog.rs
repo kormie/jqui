@@ -104,9 +104,9 @@ impl InputDialog {
             .direction(Direction::Vertical)
             .margin(2)
             .constraints([
-                Constraint::Length(3),  // Prompt
-                Constraint::Length(4),  // Input field (increased from 3 to 4)
-                Constraint::Length(3),  // Help text (increased from 2 to 3)
+                Constraint::Length(3), // Prompt
+                Constraint::Length(4), // Input field (increased from 3 to 4)
+                Constraint::Length(3), // Help text (increased from 2 to 3)
             ])
             .split(modal_area);
 
@@ -122,11 +122,10 @@ impl InputDialog {
 
     /// Draw the prompt text
     fn draw_prompt(&self, frame: &mut Frame, area: Rect) {
-        let lines = vec![
-            Line::from(vec![
-                Span::styled(&self.prompt, Style::default().fg(Color::White)),
-            ]),
-        ];
+        let lines = vec![Line::from(vec![Span::styled(
+            &self.prompt,
+            Style::default().fg(Color::White),
+        )])];
 
         let paragraph = Paragraph::new(lines)
             .alignment(Alignment::Left)
@@ -187,9 +186,7 @@ impl InputDialog {
             Span::styled(" Submit  ", Style::default().fg(Color::DarkGray)),
             Span::styled(
                 "[Esc]",
-                Style::default()
-                    .fg(Color::Red)
-                    .add_modifier(Modifier::BOLD),
+                Style::default().fg(Color::Red).add_modifier(Modifier::BOLD),
             ),
             Span::styled(" Cancel  ", Style::default().fg(Color::DarkGray)),
             Span::styled(

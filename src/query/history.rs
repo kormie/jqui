@@ -34,7 +34,7 @@ impl QueryHistory {
         }
 
         self.undo_stack.push(query);
-        
+
         // Clear redo stack when new action is performed
         self.redo_stack.clear();
 
@@ -117,7 +117,7 @@ mod tests {
         let mut history = QueryHistory::new();
         history.push(".".to_string());
         assert_eq!(history.current(), Some(&".".to_string()));
-        
+
         history.push(".name".to_string());
         assert_eq!(history.current(), Some(&".name".to_string()));
     }
@@ -128,7 +128,7 @@ mod tests {
         history.push(".".to_string());
         history.push(".name".to_string());
         history.push(".age".to_string());
-        
+
         assert_eq!(history.undo(), Some(".name".to_string()));
         assert_eq!(history.undo(), Some(".".to_string()));
         assert_eq!(history.undo(), None); // Can't undo beyond first
@@ -139,7 +139,7 @@ mod tests {
         let mut history = QueryHistory::new();
         history.push(".".to_string());
         history.push(".name".to_string());
-        
+
         history.undo();
         assert_eq!(history.redo(), Some(".name".to_string()));
         assert_eq!(history.redo(), None); // Nothing to redo
@@ -150,10 +150,10 @@ mod tests {
         let mut history = QueryHistory::new();
         history.push(".".to_string());
         history.push(".name".to_string());
-        
+
         history.undo();
         assert!(history.can_redo());
-        
+
         history.push(".age".to_string());
         assert!(!history.can_redo());
     }
@@ -165,7 +165,7 @@ mod tests {
         history.push("2".to_string());
         history.push("3".to_string());
         history.push("4".to_string());
-        
+
         assert_eq!(history.undo_len(), 3);
         assert_eq!(history.current(), Some(&"4".to_string()));
     }

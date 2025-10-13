@@ -48,12 +48,11 @@ impl InputPanel {
 
     /// Draw a scroll indicator
     fn draw_scroll_indicator(frame: &mut Frame, area: Rect) {
-        let indicator = Paragraph::new("↓")
-            .style(
-                Style::default()
-                    .fg(Color::Yellow)
-                    .add_modifier(Modifier::BOLD),
-            );
+        let indicator = Paragraph::new("↓").style(
+            Style::default()
+                .fg(Color::Yellow)
+                .add_modifier(Modifier::BOLD),
+        );
 
         let indicator_area = Rect {
             x: area.x + area.width - 3,

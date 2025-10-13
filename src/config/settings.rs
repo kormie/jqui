@@ -6,19 +6,19 @@ use std::path::PathBuf;
 pub struct Settings {
     /// Theme to use (dark, light)
     pub theme: String,
-    
+
     /// Number of spaces for JSON indentation
     pub json_indent: usize,
-    
+
     /// Maximum history size
     pub history_size: usize,
-    
+
     /// Whether to auto-format JSON
     pub auto_format: bool,
-    
+
     /// Whether to show line numbers
     pub show_line_numbers: bool,
-    
+
     /// Saved queries
     pub saved_queries: Vec<SavedQuery>,
 }
@@ -47,7 +47,7 @@ impl Settings {
     /// Load settings from file
     pub fn load() -> anyhow::Result<Self> {
         let config_path = Self::config_path()?;
-        
+
         if config_path.exists() {
             let content = std::fs::read_to_string(&config_path)?;
             let settings: Settings = toml::from_str(&content)?;
@@ -60,7 +60,7 @@ impl Settings {
     /// Save settings to file
     pub fn save(&self) -> anyhow::Result<()> {
         let config_path = Self::config_path()?;
-        
+
         // Create config directory if it doesn't exist
         if let Some(parent) = config_path.parent() {
             std::fs::create_dir_all(parent)?;
@@ -68,15 +68,15 @@ impl Settings {
 
         let content = toml::to_string_pretty(self)?;
         std::fs::write(&config_path, content)?;
-        
+
         Ok(())
     }
 
     /// Get the config file path
     fn config_path() -> anyhow::Result<PathBuf> {
-        let config_dir = dirs::config_dir()
-            .ok_or_else(|| anyhow::anyhow!("Could not find config directory"))?;
-        
+        let config_dir =
+            dirs::config_dir().ok_or_else(|| anyhow::anyhow!("Could not find config directory"))?;
+
         Ok(config_dir.join("jqui").join("config.toml"))
     }
 
@@ -120,7 +120,7 @@ mod tests {
             ".name".to_string(),
             Some("Get name field".to_string()),
         );
-        
+
         assert_eq!(settings.saved_queries.len(), 1);
         assert_eq!(settings.saved_queries[0].name, "test");
     }
@@ -130,7 +130,7 @@ mod tests {
         let mut settings = Settings::default();
         settings.add_saved_query("test".to_string(), ".name".to_string(), None);
         settings.remove_saved_query("test");
-        
+
         assert_eq!(settings.saved_queries.len(), 0);
     }
 }

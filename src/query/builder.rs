@@ -151,7 +151,7 @@ mod tests {
         builder.add_operation(Operation::Field("items".to_string()));
         builder.add_operation(Operation::ArrayIterator);
         builder.add_operation(Operation::Field("name".to_string()));
-        
+
         assert_eq!(builder.build_partial_query(0), ".");
         assert_eq!(builder.build_partial_query(1), ". | .items");
         assert_eq!(builder.build_partial_query(2), ". | .items | .[]");

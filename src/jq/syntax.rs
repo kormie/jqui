@@ -68,7 +68,9 @@ impl JqSyntax {
     /// Style a token based on its type
     fn style_token(token: &str) -> Span<'static> {
         let style = if Self::is_keyword(token) {
-            Style::default().fg(Color::Magenta).add_modifier(Modifier::BOLD)
+            Style::default()
+                .fg(Color::Magenta)
+                .add_modifier(Modifier::BOLD)
         } else if Self::is_function(token) {
             Style::default().fg(Color::Cyan)
         } else if token.starts_with('.') {
@@ -110,7 +112,8 @@ impl JqSyntax {
     fn is_function(token: &str) -> bool {
         matches!(
             token,
-            "select" | "map"
+            "select"
+                | "map"
                 | "sort"
                 | "sort_by"
                 | "group_by"

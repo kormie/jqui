@@ -45,9 +45,10 @@ impl QueryPanel {
         let mut lines = Vec::new();
 
         // Show the current query with syntax highlighting
-        lines.push(Line::from(vec![
-            Span::styled("Current Query: ", Style::default().fg(Color::DarkGray)),
-        ]));
+        lines.push(Line::from(vec![Span::styled(
+            "Current Query: ",
+            Style::default().fg(Color::DarkGray),
+        )]));
 
         // Highlight the query
         let highlighted = JqSyntax::highlight(query);
@@ -56,30 +57,26 @@ impl QueryPanel {
         lines.push(Line::from(""));
 
         // Show query steps (visual representation)
-        lines.push(Line::from(vec![
-            Span::styled("Query Steps:", Style::default().fg(Color::DarkGray)),
-        ]));
+        lines.push(Line::from(vec![Span::styled(
+            "Query Steps:",
+            Style::default().fg(Color::DarkGray),
+        )]));
 
         // Split query by pipes and show as steps
         for (i, step) in query.split(" | ").enumerate() {
             lines.push(Line::from(vec![
-                Span::styled(
-                    format!("  {}. ", i + 1),
-                    Style::default().fg(Color::Yellow),
-                ),
+                Span::styled(format!("  {}. ", i + 1), Style::default().fg(Color::Yellow)),
                 Span::styled(step.trim().to_string(), Style::default().fg(Color::Cyan)),
             ]));
         }
 
         lines.push(Line::from(""));
-        lines.push(Line::from(vec![
-            Span::styled(
-                "Press [a] to add operation, [d] to delete last step",
-                Style::default()
-                    .fg(Color::DarkGray)
-                    .add_modifier(Modifier::ITALIC),
-            ),
-        ]));
+        lines.push(Line::from(vec![Span::styled(
+            "Press [a] to add operation, [d] to delete last step",
+            Style::default()
+                .fg(Color::DarkGray)
+                .add_modifier(Modifier::ITALIC),
+        )]));
 
         lines
     }

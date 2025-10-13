@@ -98,7 +98,10 @@ impl App {
     }
 
     /// Main event loop
-    async fn event_loop(&mut self, terminal: &mut Terminal<CrosstermBackend<io::Stdout>>) -> Result<()> {
+    async fn event_loop(
+        &mut self,
+        terminal: &mut Terminal<CrosstermBackend<io::Stdout>>,
+    ) -> Result<()> {
         loop {
             // Draw UI
             terminal.draw(|f| {
@@ -124,7 +127,8 @@ impl App {
     fn handle_key_event(&mut self, key: event::KeyEvent) -> Result<()> {
         // Global shortcuts
         match (key.code, key.modifiers) {
-            (KeyCode::Char('c'), KeyModifiers::CONTROL) | (KeyCode::Char('q'), KeyModifiers::NONE) => {
+            (KeyCode::Char('c'), KeyModifiers::CONTROL)
+            | (KeyCode::Char('q'), KeyModifiers::NONE) => {
                 self.should_quit = true;
                 return Ok(());
             }
@@ -177,7 +181,7 @@ impl App {
     /// Execute the current jq query
     fn execute_query(&mut self) -> Result<()> {
         let query = self.query_builder.build_query();
-        
+
         match self.jq_executor.execute(&self.input_json, &query) {
             Ok(result) => {
                 self.output = Some(result);
@@ -268,12 +272,15 @@ impl App {
             }
             KeyCode::Enter => {
                 // Submit input and create operation
-                if let (Some(dialog), Some(operation)) = (&self.input_dialog, &self.pending_operation) {
+                if let (Some(dialog), Some(operation)) =
+                    (&self.input_dialog, &self.pending_operation)
+                {
                     let input_value = dialog.input().to_string();
 
                     if !input_value.is_empty() {
                         // Create the operation with the user's input
-                        let final_operation = self.create_operation_with_input(operation, &input_value);
+                        let final_operation =
+                            self.create_operation_with_input(operation, &input_value);
                         self.query_builder.add_operation(final_operation);
                         self.execute_query()?;
                     }
@@ -341,7 +348,9 @@ impl App {
             Operation::Field(_) => "Enter field name (e.g., name, user.email):".to_string(),
             Operation::ArrayIndex(_) => "Enter array index (e.g., 0, 5):".to_string(),
             Operation::ArraySlice(_, _) => "Enter slice range (e.g., 2:5, :10, 5:):".to_string(),
-            Operation::Select(_) => "Enter select condition (e.g., .active, .age > 18):".to_string(),
+            Operation::Select(_) => {
+                "Enter select condition (e.g., .active, .age > 18):".to_string()
+            }
             Operation::Map(_) => "Enter map expression (e.g., .name, .price * 1.1):".to_string(),
             Operation::SortBy(_) => "Enter sort field (e.g., .name, .created_at):".to_string(),
             Operation::GroupBy(_) => "Enter group field (e.g., .category, .status):".to_string(),

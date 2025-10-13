@@ -11,9 +11,8 @@ impl JsonFormatter {
 
     /// Format JSON with custom indentation
     pub fn format_with_indent(value: &Value, indent: usize) -> String {
-        let json_str = serde_json::to_string_pretty(value)
-            .unwrap_or_else(|_| value.to_string());
-        
+        let json_str = serde_json::to_string_pretty(value).unwrap_or_else(|_| value.to_string());
+
         if indent == 2 {
             return json_str;
         }
@@ -39,13 +38,17 @@ impl JsonFormatter {
     pub fn format_preview(value: &Value, max_lines: usize) -> String {
         let formatted = Self::format(value);
         let lines: Vec<&str> = formatted.lines().collect();
-        
+
         if lines.len() <= max_lines {
             formatted
         } else {
             let preview = lines[..max_lines].join("\n");
-            format!("{}
-... ({} more lines)", preview, lines.len() - max_lines)
+            format!(
+                "{}
+... ({} more lines)",
+                preview,
+                lines.len() - max_lines
+            )
         }
     }
 

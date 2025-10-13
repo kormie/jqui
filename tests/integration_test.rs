@@ -7,7 +7,7 @@ fn test_jq_installation() {
         .arg("--version")
         .output()
         .expect("Failed to execute jq");
-    
+
     assert!(output.status.success(), "jq should be installed");
 }
 
@@ -17,10 +17,13 @@ fn test_cli_help() {
         .args(["run", "--", "--help"])
         .output()
         .expect("Failed to run jqui --help");
-    
+
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(stdout.contains("jqui"), "Help should contain 'jqui'");
-    assert!(stdout.contains("Interactive jq query builder"), "Help should contain description");
+    assert!(
+        stdout.contains("Interactive jq query builder"),
+        "Help should contain description"
+    );
 }
 
 #[test]
@@ -29,7 +32,7 @@ fn test_cli_check() {
         .args(["run", "--", "--check"])
         .output()
         .expect("Failed to run jqui --check");
-    
+
     // Should succeed if jq is installed
     assert!(
         output.status.success(),
