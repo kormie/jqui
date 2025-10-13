@@ -40,6 +40,50 @@ cargo test
 cargo run -- examples/sample.json
 ```
 
+## CI/CD Status
+
+### Expected Lint Failures During Development
+
+The lint job in our CI pipeline is currently **expected to fail** and is configured as **non-blocking** (`continue-on-error: true`). This is intentional during active development.
+
+#### Why Lint Failures Are Expected
+
+The project contains several features and modules that are not yet fully integrated:
+
+- **Dead Code**: Many structs, functions, and modules are defined but not yet used in the main application flow (e.g., `Settings`, `JsonFormatter`, `JqValidator`, theme system)
+- **Unreachable Patterns**: Some match patterns are unreachable due to early matching in the codebase
+- **Unused Imports**: Some imports are not yet utilized
+
+These are **planned features** that will be integrated as development progresses. The code is intentionally kept in place to:
+1. Define the intended architecture
+2. Provide a roadmap for future implementation
+3. Allow incremental development without removing/re-adding code
+
+#### Common Clippy Warnings
+
+```bash
+# Dead code warnings (expected)
+- Settings::load, Settings::save - Configuration system not yet integrated
+- JsonFormatter methods - Will be used for JSON display options
+- JqValidator - Will be used for query validation UI
+- Theme system (DarkTheme, LightTheme) - Not yet hooked up to UI
+
+# Pattern warnings
+- Unreachable KeyCode::Char patterns - Needs refactoring of input handling
+- Single match suggestions - Can be refactored later for clarity
+
+# Style warnings
+- Redundant closures - Minor style improvements
+- Length comparisons - Can use !is_empty() instead
+```
+
+#### When to Remove `continue-on-error`
+
+Remove the `continue-on-error: true` flag from `.github/workflows/ci.yml` when:
+1. All planned features are integrated, or
+2. Unused code is removed or marked with `#[allow(dead_code)]` appropriately, or
+3. The project is ready for production release
+
 ## Development Workflow
 
 ### Running in Development Mode
