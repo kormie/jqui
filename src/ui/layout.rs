@@ -40,6 +40,16 @@ impl Layout {
         if app.show_help() {
             HelpOverlay::draw(frame, size);
         }
+
+        // Draw operation selector if active
+        if let Some(selector) = app.operation_selector() {
+            selector.draw(frame, size);
+        }
+
+        // Draw input dialog if active (on top of everything)
+        if let Some(dialog) = app.input_dialog() {
+            dialog.draw(frame, size);
+        }
     }
 
     /// Draw the header

@@ -10,8 +10,8 @@ use std::io;
 use crate::{
     jq::executor::JqExecutor,
     json::parser::JsonParser,
-    query::{builder::QueryBuilder, history::QueryHistory},
-    ui::layout::Layout,
+    query::{builder::QueryBuilder, history::QueryHistory, operations::Operation},
+    ui::{input_dialog::InputDialog, layout::Layout, operation_selector::OperationSelector},
 };
 
 /// Main application state
@@ -34,6 +34,12 @@ pub struct App {
     focus: usize,
     /// Whether to show help overlay
     show_help: bool,
+    /// Operation selector (when adding operations)
+    operation_selector: Option<OperationSelector>,
+    /// Input dialog (when operation needs parameters)
+    input_dialog: Option<InputDialog>,
+    /// Pending operation waiting for input
+    pending_operation: Option<Operation>,
     /// Whether the app should exit
     should_quit: bool,
 }
@@ -61,6 +67,9 @@ impl App {
             error: None,
             focus: 1, // Start with focus on query builder
             show_help: false,
+            operation_selector: None,
+            input_dialog: None,
+            pending_operation: None,
             should_quit: false,
         })
     }
@@ -123,7 +132,7 @@ impl App {
                 self.show_help = !self.show_help;
                 return Ok(());
             }
-            (KeyCode::Tab, _) => {
+            (KeyCode::Tab, _) if self.operation_selector.is_none() => {
                 self.cycle_focus();
                 return Ok(());
             }
@@ -134,6 +143,16 @@ impl App {
         if self.show_help {
             self.show_help = false;
             return Ok(());
+        }
+
+        // If input dialog is active, handle its events
+        if self.input_dialog.is_some() {
+            return self.handle_input_dialog_event(key);
+        }
+
+        // If operation selector is active, handle its events
+        if self.operation_selector.is_some() {
+            return self.handle_operation_selector_event(key);
         }
 
         // Focus-specific shortcuts
@@ -175,8 +194,209 @@ impl App {
 
     /// Add a new operation to the query
     fn add_operation(&mut self) -> Result<()> {
-        // TODO: Show operation selector
-        self.execute_query()
+        // Show the operation selector modal
+        self.operation_selector = Some(OperationSelector::new());
+        Ok(())
+    }
+
+    /// Handle keyboard events when operation selector is active
+    fn handle_operation_selector_event(&mut self, key: event::KeyEvent) -> Result<()> {
+        match key.code {
+            KeyCode::Esc => {
+                // Cancel and close selector
+                self.operation_selector = None;
+            }
+            KeyCode::Up => {
+                // Navigate up in operation list
+                if let Some(selector) = &mut self.operation_selector {
+                    selector.move_up();
+                }
+            }
+            KeyCode::Down => {
+                // Navigate down in operation list
+                if let Some(selector) = &mut self.operation_selector {
+                    selector.move_down();
+                }
+            }
+            KeyCode::Left => {
+                // Move to previous category
+                if let Some(selector) = &mut self.operation_selector {
+                    selector.prev_category();
+                }
+            }
+            KeyCode::Right => {
+                // Move to next category
+                if let Some(selector) = &mut self.operation_selector {
+                    selector.next_category();
+                }
+            }
+            KeyCode::Enter => {
+                // Select current operation and add to query
+                if let Some(selector) = &self.operation_selector {
+                    let template = selector.selected_operation();
+
+                    if template.requires_input {
+                        // Store the operation and show input dialog
+                        self.pending_operation = Some(template.operation.clone());
+
+                        // Create appropriate prompt based on operation type
+                        let prompt = self.get_input_prompt(&template.operation);
+                        self.input_dialog = Some(InputDialog::new(prompt));
+                        self.operation_selector = None;
+                    } else {
+                        // Add operation directly
+                        self.query_builder.add_operation(template.operation.clone());
+                        self.operation_selector = None;
+                        self.execute_query()?;
+                    }
+                }
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    /// Handle keyboard events when input dialog is active
+    fn handle_input_dialog_event(&mut self, key: event::KeyEvent) -> Result<()> {
+        use crossterm::event::KeyModifiers;
+
+        match key.code {
+            KeyCode::Esc => {
+                // Cancel input
+                self.input_dialog = None;
+                self.pending_operation = None;
+            }
+            KeyCode::Enter => {
+                // Submit input and create operation
+                if let (Some(dialog), Some(operation)) = (&self.input_dialog, &self.pending_operation) {
+                    let input_value = dialog.input().to_string();
+
+                    if !input_value.is_empty() {
+                        // Create the operation with the user's input
+                        let final_operation = self.create_operation_with_input(operation, &input_value);
+                        self.query_builder.add_operation(final_operation);
+                        self.execute_query()?;
+                    }
+
+                    self.input_dialog = None;
+                    self.pending_operation = None;
+                }
+            }
+            KeyCode::Char(c) => {
+                // Add character to input
+                if let Some(dialog) = &mut self.input_dialog {
+                    dialog.add_char(c);
+                }
+            }
+            KeyCode::Backspace => {
+                // Remove character
+                if let Some(dialog) = &mut self.input_dialog {
+                    dialog.backspace();
+                }
+            }
+            KeyCode::Delete => {
+                // Delete character at cursor
+                if let Some(dialog) = &mut self.input_dialog {
+                    dialog.delete();
+                }
+            }
+            KeyCode::Left => {
+                // Move cursor left
+                if let Some(dialog) = &mut self.input_dialog {
+                    dialog.move_cursor_left();
+                }
+            }
+            KeyCode::Right => {
+                // Move cursor right
+                if let Some(dialog) = &mut self.input_dialog {
+                    dialog.move_cursor_right();
+                }
+            }
+            KeyCode::Home => {
+                // Move to start
+                if let Some(dialog) = &mut self.input_dialog {
+                    dialog.move_cursor_start();
+                }
+            }
+            KeyCode::End => {
+                // Move to end
+                if let Some(dialog) = &mut self.input_dialog {
+                    dialog.move_cursor_end();
+                }
+            }
+            KeyCode::Char('u') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+                // Clear input (Ctrl+U)
+                if let Some(dialog) = &mut self.input_dialog {
+                    dialog.clear();
+                }
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    /// Get appropriate prompt for an operation
+    fn get_input_prompt(&self, operation: &Operation) -> String {
+        match operation {
+            Operation::Field(_) => "Enter field name (e.g., name, user.email):".to_string(),
+            Operation::ArrayIndex(_) => "Enter array index (e.g., 0, 5):".to_string(),
+            Operation::ArraySlice(_, _) => "Enter slice range (e.g., 2:5, :10, 5:):".to_string(),
+            Operation::Select(_) => "Enter select condition (e.g., .active, .age > 18):".to_string(),
+            Operation::Map(_) => "Enter map expression (e.g., .name, .price * 1.1):".to_string(),
+            Operation::SortBy(_) => "Enter sort field (e.g., .name, .created_at):".to_string(),
+            Operation::GroupBy(_) => "Enter group field (e.g., .category, .status):".to_string(),
+            Operation::UniqueBy(_) => "Enter unique field (e.g., .id, .email):".to_string(),
+            Operation::Has(_) => "Enter key name to check:".to_string(),
+            Operation::Contains(_) => "Enter value to search for:".to_string(),
+            Operation::StartsWith(_) => "Enter prefix to match:".to_string(),
+            Operation::EndsWith(_) => "Enter suffix to match:".to_string(),
+            Operation::Split(_) => "Enter delimiter (e.g., ,  or |):".to_string(),
+            Operation::Join(_) => "Enter separator (e.g., ,  or  | ):".to_string(),
+            Operation::FlattenDepth(_) => "Enter flatten depth (e.g., 1, 2):".to_string(),
+            _ => "Enter value:".to_string(),
+        }
+    }
+
+    /// Create an operation with user-provided input
+    fn create_operation_with_input(&self, operation: &Operation, input: &str) -> Operation {
+        match operation {
+            Operation::Field(_) => Operation::Field(input.to_string()),
+            Operation::ArrayIndex(_) => {
+                let index = input.parse::<usize>().unwrap_or(0);
+                Operation::ArrayIndex(index)
+            }
+            Operation::ArraySlice(_, _) => {
+                // Parse slice notation (e.g., "2:5", ":10", "5:")
+                let parts: Vec<&str> = input.split(':').collect();
+                let start = if parts.len() > 0 && !parts[0].is_empty() {
+                    parts[0].parse::<usize>().ok()
+                } else {
+                    None
+                };
+                let end = if parts.len() > 1 && !parts[1].is_empty() {
+                    parts[1].parse::<usize>().ok()
+                } else {
+                    None
+                };
+                Operation::ArraySlice(start, end)
+            }
+            Operation::Select(_) => Operation::Select(input.to_string()),
+            Operation::Map(_) => Operation::Map(input.to_string()),
+            Operation::SortBy(_) => Operation::SortBy(input.to_string()),
+            Operation::GroupBy(_) => Operation::GroupBy(input.to_string()),
+            Operation::UniqueBy(_) => Operation::UniqueBy(input.to_string()),
+            Operation::Has(_) => Operation::Has(input.to_string()),
+            Operation::Contains(_) => Operation::Contains(input.to_string()),
+            Operation::StartsWith(_) => Operation::StartsWith(input.to_string()),
+            Operation::EndsWith(_) => Operation::EndsWith(input.to_string()),
+            Operation::Split(_) => Operation::Split(input.to_string()),
+            Operation::Join(_) => Operation::Join(input.to_string()),
+            Operation::FlattenDepth(_) => {
+                let depth = input.parse::<usize>().unwrap_or(1);
+                Operation::FlattenDepth(depth)
+            }
+            _ => operation.clone(),
+        }
     }
 
     /// Edit the current query step
@@ -269,5 +489,13 @@ impl App {
 
     pub fn show_help(&self) -> bool {
         self.show_help
+    }
+
+    pub fn operation_selector(&self) -> Option<&OperationSelector> {
+        self.operation_selector.as_ref()
+    }
+
+    pub fn input_dialog(&self) -> Option<&InputDialog> {
+        self.input_dialog.as_ref()
     }
 }
