@@ -30,8 +30,7 @@ impl QueryPanel {
             .border_style(border_style);
 
         // Build the query content
-        let query = app.query();
-        let content = Self::build_content(&query);
+        let content = Self::build_content(app);
 
         let paragraph = Paragraph::new(content)
             .block(block)
@@ -41,8 +40,11 @@ impl QueryPanel {
     }
 
     /// Build the content for the query panel
-    fn build_content(query: &str) -> Vec<Line<'static>> {
+    fn build_content(app: &App) -> Vec<Line<'static>> {
         let mut lines = Vec::new();
+        let query = app.query();
+        let selected_idx = app.selected_operation();
+        let operations = app.query_builder().operations();
 
         // Show the current query with syntax highlighting
         lines.push(Line::from(vec![Span::styled(
@@ -51,7 +53,7 @@ impl QueryPanel {
         )]));
 
         // Highlight the query
-        let highlighted = JqSyntax::highlight(query);
+        let highlighted = JqSyntax::highlight(&query);
         lines.push(Line::from(highlighted));
 
         lines.push(Line::from(""));
@@ -62,17 +64,39 @@ impl QueryPanel {
             Style::default().fg(Color::DarkGray),
         )]));
 
-        // Split query by pipes and show as steps
-        for (i, step) in query.split(" | ").enumerate() {
+        // Show each operation with selection indicator
+        for (i, operation) in operations.iter().enumerate() {
+            let is_selected = i == selected_idx;
+            let prefix = if is_selected { "→ " } else { "  " };
+
+            let style = if is_selected {
+                Style::default()
+                    .fg(Color::Cyan)
+                    .add_modifier(Modifier::BOLD)
+                    .bg(Color::DarkGray)
+            } else {
+                Style::default().fg(Color::Cyan)
+            };
+
             lines.push(Line::from(vec![
-                Span::styled(format!("  {}. ", i + 1), Style::default().fg(Color::Yellow)),
-                Span::styled(step.trim().to_string(), Style::default().fg(Color::Cyan)),
+                Span::styled(
+                    format!("{}{}", prefix, i + 1),
+                    if is_selected {
+                        Style::default()
+                            .fg(Color::Yellow)
+                            .add_modifier(Modifier::BOLD)
+                    } else {
+                        Style::default().fg(Color::Yellow)
+                    },
+                ),
+                Span::styled(". ", Style::default().fg(Color::Yellow)),
+                Span::styled(operation.to_string(), style),
             ]));
         }
 
         lines.push(Line::from(""));
         lines.push(Line::from(vec![Span::styled(
-            "Press [a] to add operation, [d] to delete last step",
+            "Press [a] to add, [d] to delete, [↑/↓] to navigate",
             Style::default()
                 .fg(Color::DarkGray)
                 .add_modifier(Modifier::ITALIC),

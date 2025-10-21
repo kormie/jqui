@@ -42,6 +42,12 @@ pub struct App {
     pending_operation: Option<Operation>,
     /// Whether the app should exit
     should_quit: bool,
+    /// Scroll offset for input panel
+    input_scroll: u16,
+    /// Scroll offset for output panel
+    output_scroll: u16,
+    /// Selected operation index in query panel
+    selected_operation: usize,
 }
 
 impl App {
@@ -71,6 +77,9 @@ impl App {
             input_dialog: None,
             pending_operation: None,
             should_quit: false,
+            input_scroll: 0,
+            output_scroll: 0,
+            selected_operation: 0,
         })
     }
 
@@ -416,7 +425,18 @@ impl App {
 
     /// Delete the current query step
     fn delete_current_step(&mut self) -> Result<()> {
-        self.query_builder.remove_last_operation();
+        // Delete the selected operation if in query panel
+        if self.focus == 1 {
+            self.query_builder.remove_operation(self.selected_operation);
+            // Adjust selection if needed
+            let max_index = self.query_builder.len().saturating_sub(1);
+            if self.selected_operation > max_index {
+                self.selected_operation = max_index;
+            }
+        } else {
+            // Otherwise delete last operation
+            self.query_builder.remove_last_operation();
+        }
         self.execute_query()
     }
 
@@ -454,19 +474,63 @@ impl App {
 
     /// Navigate up in current panel
     fn navigate_up(&mut self) -> Result<()> {
-        // TODO: Implement panel-specific navigation
+        match self.focus {
+            0 => {
+                // Input panel - scroll up
+                self.input_scroll = self.input_scroll.saturating_sub(1);
+            }
+            1 => {
+                // Query panel - select previous operation
+                if self.selected_operation > 0 {
+                    self.selected_operation -= 1;
+                }
+            }
+            2 => {
+                // Output panel - scroll up
+                self.output_scroll = self.output_scroll.saturating_sub(1);
+            }
+            _ => {}
+        }
         Ok(())
     }
 
     /// Navigate down in current panel
     fn navigate_down(&mut self) -> Result<()> {
-        // TODO: Implement panel-specific navigation
+        match self.focus {
+            0 => {
+                // Input panel - scroll down
+                let max_scroll = self.input_json.lines().count().saturating_sub(1) as u16;
+                self.input_scroll = self.input_scroll.saturating_add(1).min(max_scroll);
+            }
+            1 => {
+                // Query panel - select next operation
+                let max_index = self.query_builder.len().saturating_sub(1);
+                if self.selected_operation < max_index {
+                    self.selected_operation += 1;
+                }
+            }
+            2 => {
+                // Output panel - scroll down
+                if let Some(output) = &self.output {
+                    let max_scroll = output.lines().count().saturating_sub(1) as u16;
+                    self.output_scroll = self.output_scroll.saturating_add(1).min(max_scroll);
+                }
+            }
+            _ => {}
+        }
         Ok(())
     }
 
     /// Cancel current operation
     fn cancel(&mut self) -> Result<()> {
-        // TODO: Implement cancellation logic
+        // Close any open dialogs/selectors
+        if self.operation_selector.is_some() {
+            self.operation_selector = None;
+            self.pending_operation = None;
+        } else if self.input_dialog.is_some() {
+            self.input_dialog = None;
+            self.pending_operation = None;
+        }
         Ok(())
     }
 
@@ -506,5 +570,21 @@ impl App {
 
     pub fn input_dialog(&self) -> Option<&InputDialog> {
         self.input_dialog.as_ref()
+    }
+
+    pub fn input_scroll(&self) -> u16 {
+        self.input_scroll
+    }
+
+    pub fn output_scroll(&self) -> u16 {
+        self.output_scroll
+    }
+
+    pub fn selected_operation(&self) -> usize {
+        self.selected_operation
+    }
+
+    pub fn query_builder(&self) -> &QueryBuilder {
+        &self.query_builder
     }
 }

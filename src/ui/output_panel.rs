@@ -41,7 +41,7 @@ impl OutputPanel {
         let paragraph = Paragraph::new(content)
             .block(block)
             .wrap(Wrap { trim: false })
-            .scroll((0, 0));
+            .scroll((app.output_scroll(), 0));
 
         frame.render_widget(paragraph, area);
     }

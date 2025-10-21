@@ -36,7 +36,7 @@ impl InputPanel {
         let paragraph = Paragraph::new(text)
             .block(block)
             .wrap(Wrap { trim: false })
-            .scroll((0, 0));
+            .scroll((app.input_scroll(), 0));
 
         frame.render_widget(paragraph, area);
 
